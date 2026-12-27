@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block c %}
+<h1>Plano para {{ t.dados.cliente }}</h1>
+<p class="suave">Mikrotik {{ t.estado.identidade }} (RouterOS {{ t.estado.versao }}) · Servidor {{ t.dados.srv.host }} ({{ t.sistema }})</p>
+{% if erro %}<p class="erro" role="alert"><strong>{{ erro }}</strong></p>{% endif %}
+{% for x in t.problemas %}<p class="erro"><strong>Impede a instalação:</strong> {{ x }}</p>{% endfor %}
+{% for x in p.avisos %}<p class="alerta"><strong>Atenção:</strong> {{ x }}</p>{% endfor %}
+<h2>VLANs e endereços</h2><div class="rola"><table><tr><th>VLAN</th><th>Uso</th><th>Rede</th><th>Gateway</th></tr>
+{% for v in p.vlans %}<tr><td>{{ v.id }}</td><td>{{ v.descricao }}</td><td>{{ v.rede or p.cgnat }}</td><td>{{ v.gateway or "pool PPPoE" }}</td></tr>{% endfor %}</table></div>
+<h2>Serviços no servidor</h2><p>DNS (Unbound), Speedtest (LibreSpeed), Zabbix 7.0 e Grafana. O servidor continua no IP atual, {{ t.dados.srv.host }}.</p>
+{% if not p.existente %}<h2>Onde criar as VLANs</h2>
+<form method="get"><label>Interface que vai para os switches e OLTs (não escolha o link de internet)
+<select name="trunk" onchange="this.form.submit()"><option value="">Escolha…</option>
+{% for i in trunks %}<option value="{{ i.nome }}" {{ "selected" if i.nome == p.trunk }}>{{ i.nome }}{% if i.comentario %} ({{ i.comentario }}){% endif %}</option>{% endfor %}</select></label>
+<noscript><button>Usar esta</button></noscript></form>{% endif %}
+{% if p.comandos %}<h2>Comandos no Mikrotik</h2><pre>{% for c in p.comandos %}{{ c.aplicar }}
+{% endfor %}</pre>{% endif %}
+<details><summary>Chaves SSH dos equipamentos</summary><pre>Mikrotik  {{ t.dados.mk.esperada }}
+Servidor  {{ t.dados.srv.esperada }}</pre></details>
+<form method="post" action="{{ url_for('aplicar', tid=t.id) }}" style="margin-top:24px">
+<input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="trunk" value="{{ p.trunk }}">
+<button {{ "disabled" if t.problemas or not p.trunk or erro }}>Aplicar plano</button> <a href="{{ url_for('inicio') }}" style="margin-left:12px">Voltar</a></form>{% endblock %}

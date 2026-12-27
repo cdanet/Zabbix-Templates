@@ -1,0 +1,3 @@
+flask>=3.0,<4
+# paramiko 4+ removeu algoritmos que RouterOS 6 antigo ainda usa
+paramiko>=3.5,<4

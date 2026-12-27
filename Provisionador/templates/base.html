@@ -1,0 +1,16 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Provisionador de provedor</title>
+<style>
+:root{--fundo:#f4f6f5;--papel:#fff;--texto:#17231f;--suave:#5a6963;--linha:#d5dcd9;--cor:#0b6b50;--erro:#a3261b;--alerta:#7a5200}
+@media(prefers-color-scheme:dark){:root{--fundo:#111816;--papel:#1a2320;--texto:#e6ecea;--suave:#9daca6;--linha:#33403b;--cor:#4fc79f;--erro:#ff9388;--alerta:#f0c060}}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:32px 16px 64px}h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.1rem;margin:28px 0 10px}
+p{margin:0 0 12px}.suave{color:var(--suave)}fieldset{border:1px solid var(--linha);border-radius:8px;background:var(--papel);margin:20px 0;padding:16px}
+legend{font-weight:600;padding:0 6px}.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:block;font-size:.9rem}input,select{width:100%;margin-top:4px;padding:9px;border:1px solid var(--linha);border-radius:6px;background:var(--fundo);color:var(--texto);font:inherit}
+button{background:var(--cor);color:var(--papel);border:0;border-radius:6px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
+.rola{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--papel)}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha)}
+pre{background:var(--papel);border:1px solid var(--linha);border-radius:8px;padding:12px;overflow:auto;font-size:.85rem;max-height:420px}
+.erro{color:var(--erro)}.alerta{color:var(--alerta)}a{color:var(--cor)}
+</style></head><body><main>{% block c %}{% endblock %}</main></body></html>

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block c %}
+<h1>Novo provedor</h1><p class="suave">A análise só lê os equipamentos. Nada muda antes de você aprovar o plano.</p>
+{% if erro %}<p class="erro" role="alert"><strong>{{ erro }}</strong></p>{% endif %}
+<form method="post" action="{{ url_for('analisar') }}" onsubmit="b.disabled=true;b.textContent='Analisando…'">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<fieldset><legend>Cliente</legend><div class="grade">
+<label>Nome do provedor<input name="cliente" required value="{{ f.cliente }}"></label>
+<label>Assinantes previstos<input name="clientes" type="number" min="1" max="100000" required value="{{ f.clientes or 500 }}"></label></div></fieldset>
+{% for eq, nome, u in [("mk","Mikrotik","admin"),("srv","Servidor (Debian ou Ubuntu)","root")] %}
+<fieldset><legend>{{ nome }}</legend><div class="grade">
+<label>IP<input name="{{ eq }}_ip" required value="{{ f[eq~'_ip'] }}"></label>
+<label>Porta SSH<input name="{{ eq }}_porta" type="number" min="1" max="65535" required value="{{ f[eq~'_porta'] or 22 }}"></label>
+<label>Usuário<input name="{{ eq }}_usuario" required autocomplete="off" value="{{ f[eq~'_usuario'] or u }}"></label>
+<label>Senha<input name="{{ eq }}_senha" type="password" autocomplete="new-password"></label></div></fieldset>{% endfor %}
+<fieldset><legend>Rede (opcional)</legend><div class="grade">
+<label>Bloco de infraestrutura<input name="bloco" placeholder="automático" value="{{ f.bloco }}"></label>
+<label>Blocos públicos do provedor<input name="publicos" placeholder="203.0.113.0/24" value="{{ f.publicos }}"></label></div>
+<p class="suave" style="margin-top:12px">Os blocos públicos só servem para liberar o uso do DNS.</p></fieldset>
+<button id="b">Analisar</button></form>{% endblock %}

@@ -1,0 +1,61 @@
+name: provedor
+
+x-base: &base
+  restart: unless-stopped
+  logging: {driver: json-file, options: {max-size: "20m", max-file: "3"}}
+
+services:
+  dns:
+    <<: *base
+    build: ./unbound
+    image: provedor-unbound
+    container_name: provedor-dns
+    network_mode: host   # evita NAT/conntrack e preserva o IP de origem
+    volumes: ["./unbound/unbound.conf:/etc/unbound/provedor.conf:ro"]
+
+  speedtest:
+    <<: *base
+    image: linuxserver/librespeed:latest
+    environment: {TZ: America/Sao_Paulo, PASSWORD: "${SPEEDTEST_PASSWORD}"}
+    ports: ["80:80"]
+    volumes: ["speedtest:/config", "./speedtest:/custom-cont-init.d:ro"]
+
+  postgres:
+    <<: *base
+    image: postgres:16-alpine
+    environment: &db
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: zabbix
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U zabbix"], interval: 5s, retries: 20}
+
+  zabbix-server:
+    <<: *base
+    image: zabbix/zabbix-server-pgsql:alpine-7.0-latest
+    environment: {<<: *db, DB_SERVER_HOST: postgres}
+    depends_on: {postgres: {condition: service_healthy}}
+
+  zabbix-web:
+    <<: *base
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+    environment: {<<: *db, DB_SERVER_HOST: postgres, ZBX_SERVER_HOST: zabbix-server, PHP_TZ: America/Sao_Paulo}
+    ports: ["8080:8080"]
+    depends_on: {postgres: {condition: service_healthy}, zabbix-server: {condition: service_started}}
+
+  zabbix-agent:
+    <<: *base
+    image: zabbix/zabbix-agent2:alpine-7.0-latest
+    environment: {ZBX_HOSTNAME: "Zabbix server", ZBX_SERVER_HOST: zabbix-server}
+
+  grafana:
+    <<: *base
+    image: grafana/grafana:13.4.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_PLUGINS_PREINSTALL: alexanderzobnin-zabbix-app
+    ports: ["3000:3000"]
+    volumes: ["grafana:/var/lib/grafana"]
+
+volumes: {speedtest: {}, postgres: {}, grafana: {}}

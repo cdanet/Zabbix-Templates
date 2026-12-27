@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block c %}
+<h1 id="titulo" aria-live="polite">Instalando…</h1><p class="suave">{{ t.dados.cliente }}. Mantenha o programa aberto até terminar.</p>
+<div id="avisos"></div><div id="acessos"></div><h2>Registro</h2><pre id="log"></pre>
+<script>
+const $=i=>document.getElementById(i),T={executando:"Instalando…",concluido:"Instalação concluída",erro:"A instalação parou com erro"};
+function el(t,x){const e=document.createElement(t);e.textContent=x;return e}
+async function ler(){let d;try{const r=await fetch("{{ url_for('andamento_json', tid=t.id) }}");if(!r.ok)throw 0;d=await r.json()}
+catch{$("titulo").textContent="Sem contato com o programa";return setTimeout(ler,5000)}
+$("titulo").textContent=T[d.situacao];const l=$("log");l.textContent=d.linhas.join("\n");l.scrollTop=l.scrollHeight;
+if(d.situacao==="executando")return setTimeout(ler,1500);
+$("avisos").replaceChildren(...d.avisos.map(a=>{const p=el("p","Atenção: "+a);p.className="alerta";return p}));
+if(d.acessos.length){const t=el("table","");const h=el("tr","");["Serviço","Endereço","Usuário","Senha"].forEach(x=>h.append(el("th",x)));t.append(h);
+for(const a of d.acessos){const r=el("tr","");[a.nome,a.url,a.usuario,a.senha].forEach(x=>r.append(el("td",x)));t.append(r)}
+$("acessos").replaceChildren(el("h2","Acessos"),t,el("p","Anote as senhas agora. Elas também ficam em /opt/provedor/.env no servidor."))}}
+ler()</script>{% endblock %}
