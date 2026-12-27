@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Provisionador de provedor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Consultoria de provedores</title>
 <style>
 :root{--fundo:#f4f6f5;--papel:#fff;--texto:#17231f;--suave:#5a6963;--linha:#d5dcd9;--cor:#0b6b50;--erro:#a3261b;--alerta:#7a5200}
 @media(prefers-color-scheme:dark){:root{--fundo:#111816;--papel:#1a2320;--texto:#e6ecea;--suave:#9daca6;--linha:#33403b;--cor:#4fc79f;--erro:#ff9388;--alerta:#f0c060}}
@@ -13,4 +13,15 @@ button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(-
 .rola{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--papel)}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linha)}
 pre{background:var(--papel);border:1px solid var(--linha);border-radius:8px;padding:12px;overflow:auto;font-size:.85rem;max-height:420px}
 .erro{color:var(--erro)}.alerta{color:var(--alerta)}a{color:var(--cor)}
-</style></head><body><main>{% block c %}{% endblock %}</main></body></html>
+nav{background:var(--papel);border-bottom:1px solid var(--linha)}nav div{max-width:860px;margin:auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+nav a{text-decoration:none;padding:6px 0;color:var(--texto)}nav a[aria-current]{color:var(--cor);font-weight:600}nav form{margin-left:auto}
+textarea{width:100%;margin-top:4px;padding:9px;border:1px solid var(--linha);border-radius:6px;background:var(--fundo);color:var(--texto);font:inherit;min-height:80px}
+.leve{background:none;color:var(--cor);padding:4px 6px;font-weight:400;text-decoration:underline}.linha{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.linha h2{margin-bottom:0}.linha:has(>h2){align-items:baseline;margin-bottom:10px}.linha form{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.linha input[type=date]{width:auto;margin:0;padding:4px 6px}.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--linha);border:1px solid var(--linha);border-radius:8px;overflow:hidden;margin:16px 0}
+.resumo div{background:var(--papel);padding:12px 14px}.resumo strong{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.feito{text-decoration:line-through;color:var(--suave)}.botao{display:inline-block;background:var(--cor);color:var(--papel);border-radius:6px;padding:9px 16px;text-decoration:none;font-weight:600}
+.texto{white-space:pre-wrap;overflow-wrap:anywhere}input[type=checkbox]{width:auto}
+</style></head><body>{% if session.dentro %}<nav><div>
+{% for ep, nome in [("painel.inicio","Início"),("painel.agenda","Agenda"),("painel.clientes","Clientes"),("painel.chamados","Chamados"),("painel.cobrancas","Pagamentos")] %}<a href="{{ url_for(ep) }}" {{ 'aria-current="page"'|safe if request.endpoint == ep }}>{{ nome }}</a>{% endfor %}
+<form method="post" action="{{ url_for('painel.sair') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="leve">Sair</button></form></div></nav>{% endif %}
+<main>{% for cat, m in get_flashed_messages(with_categories=true) %}<p class="{{ 'erro' if cat == 'erro' else 'suave' }}" role="status"><strong>{{ m }}</strong></p>{% endfor %}{% block c %}{% endblock %}</main></body></html>

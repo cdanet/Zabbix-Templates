@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}{% block c %}
+<h1>{{ "Editar acesso" if a else "Novo acesso" }}: {{ c.nome }}</h1><form method="post">{{ m.csrf() }}<fieldset><legend>Acesso</legend><div class="grade">
+<label>Tipo<select name="tipo">{{ m.opcoes(TIPOS, a.tipo) }}</select></label><label>Nome<input name="nome" required placeholder="Mikrotik borda" value="{{ a.nome }}"></label>
+<label>IP ou endereço<input name="endereco" required value="{{ a.endereco }}"></label><label>Porta (SSH)<input name="porta" type="number" min="1" max="65535" placeholder="22" value="{{ a.porta }}"></label>
+<label>Usuário<input name="usuario" autocomplete="off" value="{{ a.usuario }}"></label><label>Senha<input name="senha" type="password" autocomplete="new-password" {% if a and a.senha %}placeholder="manter a atual"{% endif %}></label></div></fieldset><button>Salvar</button></form>
+{% endblock %}

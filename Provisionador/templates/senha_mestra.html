@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}{% block c %}
+<h1>Trocar senha mestra</h1><form method="post" style="max-width:360px">{{ m.csrf() }}
+{% for n, r in [("atual","Senha atual"),("nova","Senha nova"),("repetir","Repita a senha nova")] %}<label>{{ r }}<input type="password" name="{{ n }}" required></label><br>{% endfor %}<button>Trocar</button></form>
+{% endblock %}

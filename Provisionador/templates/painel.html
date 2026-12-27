@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}{% block c %}
+<h1>Início</h1>
+<div class="resumo"><div>Clientes ativos<strong>{{ n.clientes }}</strong></div><div>Chamados abertos<strong>{{ n.chamados }}</strong></div>
+<div>Recebido no mês<strong>{{ n.recebido|reais }}</strong></div><div>Em atraso<strong class="{{ 'erro' if n.atrasado }}">{{ n.atrasado|reais }}</strong></div></div>
+{% if not n.clientes %}<p>Comece cadastrando um cliente.</p><a class="botao" href="{{ url_for('painel.editar_cliente') }}">Novo cliente</a>{% else %}
+{% if atrasados %}<h2>Atrasados</h2>{{ m.itens(atrasados, "/", True) }}{% endif %}
+<h2>Próximos 7 dias</h2>{% set ns = namespace(tem=False) %}{% for d, l in grade %}{% if l %}{% set ns.tem = True %}{{ m.itens(l, "/", True) }}{% endif %}{% endfor %}{% if not ns.tem %}<p class="suave">Nada agendado.</p>{% endif %}
+<h2>Chamados abertos</h2>{{ m.chamados(chamados) }}{% endif %}
+<p style="margin-top:32px"><a href="{{ url_for('painel.senha_mestra') }}">Trocar senha mestra</a></p>
+{% endblock %}

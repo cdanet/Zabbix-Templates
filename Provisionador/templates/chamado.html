@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}{% block c %}
+<h1>#{{ h.id }} {{ h.titulo }}</h1><p class="suave"><a href="{{ url_for('painel.cliente', cid=c.id) }}">{{ c.nome }}</a> · {{ SITUACOES[h.situacao] }} · aberto em {{ h.aberto_em|dia }}{% if h.fechado_em %} · fechado em {{ h.fechado_em|dia }}{% endif %}</p>
+{% for n in notas %}<p class="texto"><span class="suave">{{ n.criada_em|dia }}</span>
+{{ n.texto }}</p>{% endfor %}
+<form method="post"><fieldset><legend>Atualizar</legend>{{ m.csrf() }}<label>O que foi feito<textarea name="nota"></textarea></label><br><div class="grade"><label>Situação<select name="situacao">{{ m.opcoes(SITUACOES, h.situacao) }}</select></label><label>Prioridade<select name="prioridade">{{ m.opcoes(PRIORIDADES, h.prioridade) }}</select></label></div><br><button>Salvar</button></fieldset></form>
+{% if visitas %}<h2>Agendado</h2><div class="rola"><table>{% for v in visitas %}<tr><td class="{{ 'feito' if v.feito }}">{{ v.dia|dia }} {{ v.hora }} {{ v.titulo }}</td></tr>{% endfor %}</table></div>{% endif %}
+<form method="post" action="{{ url_for('painel.novo_evento') }}"><fieldset><legend>Agendar atendimento</legend>{{ m.csrf() }}<input type="hidden" name="chamado_id" value="{{ h.id }}"><input type="hidden" name="volta" value="{{ url_for('painel.chamado', hid=h.id) }}">
+<div class="grade"><label>Título<input name="titulo" required value="{{ h.titulo }}"></label><label>Dia<input type="date" name="dia" required value="{{ hoje }}"></label><label>Hora<input type="time" name="hora"></label></div><br><button>Agendar</button></fieldset></form>
+{% endblock %}

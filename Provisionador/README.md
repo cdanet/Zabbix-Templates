@@ -1,6 +1,25 @@
-# Provisionador de provedor
+# Consultoria de provedores
 
-Tela web que prepara a rede e os serviços básicos de um provedor de Internet:
+Painel web para cuidar dos clientes da consultoria (acessos, pagamentos, chamados e agenda) e
+instalar os serviços básicos de cada provedor.
+
+## Painel
+
+- **Clientes:** cadastro, contrato e acessos (Mikrotik, servidor, OLT...). O botão *Instalar serviços*
+  usa esses acessos, e as senhas do Zabbix e do Grafana voltam para o cadastro no fim.
+- **Pagamentos:** a mensalidade é lançada sozinha todo mês; você marca o que recebeu. Aceita cobrança
+  avulsa. É só controle: não emite boleto, Pix nem nota fiscal.
+- **Chamados:** prioridade, situação, histórico e agendamento de atendimento.
+- **Agenda:** compromissos e vencimentos da semana. O que ficou pendente continua aparecendo.
+
+No primeiro acesso você cria a **senha mestra**. Ela cifra as senhas dos clientes e **não pode ser
+recuperada**. Só as senhas são cifradas; os demais dados ficam legíveis no arquivo do banco.
+
+**Backup:** com o programa fechado, copie a pasta `clientes/`. O banco é `clientes/painel.db`.
+
+## Instalação dos serviços
+
+Prepara a rede e os serviços básicos de um provedor de Internet:
 você informa os acessos do Mikrotik e do servidor, confere o plano e aprova.
 
 | Serviço | Programa | Endereço |
@@ -26,7 +45,8 @@ python3 -m venv .venv
 .venv/bin/python app.py                       # Windows: .venv\Scripts\python
 ```
 
-Abra http://127.0.0.1:5000, preencha os dados e clique em **Analisar** (só leitura).
+Abra http://127.0.0.1:5000, crie a senha mestra e cadastre o cliente com o Mikrotik e o servidor.
+Na página dele, clique em **Instalar serviços** e depois em **Analisar** (só leitura).
 Confira as VLANs, escolha a interface e clique em **Aplicar plano**.
 
 ## O que é definido sozinho
@@ -46,7 +66,8 @@ Para mudar VLANs ou usos, edite `SERVICOS` em `provisionador/plano.py`.
 
 ## Segurança
 
-- A tela só abre no próprio computador. As senhas digitadas ficam só na memória.
+- A tela só abre no próprio computador. Senhas digitadas na instalação
+  ficam só na memória; as do cadastro ficam cifradas.
 - O servidor é instalado primeiro; se falhar, o Mikrotik não é alterado.
 - No Mikrotik, a ferramenta só adiciona itens. A exceção é o SNMP: se estava desligado, ela o liga
   e bloqueia a leitura da comunidade padrão `public`.

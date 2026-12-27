@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}{% block c %}
+<div class="linha" style="justify-content:space-between"><h1>Clientes</h1><a class="botao" href="{{ url_for('painel.editar_cliente') }}">Novo cliente</a></div>
+{% if clientes %}<div class="rola"><table><tr><th>Nome</th><th>Contato</th><th class="num">Mensalidade</th><th class="num">Em atraso</th><th class="num">Chamados</th></tr>
+{% for c in clientes %}<tr><td><a href="{{ url_for('painel.cliente', cid=c.id) }}">{{ c.nome }}</a>{{ " (inativo)" if not c.ativo }}</td><td>{{ c.contato }} {{ c.telefone }}</td><td class="num">{{ c.mensalidade|reais }}</td><td class="num {{ 'erro' if c.devendo }}">{{ c.devendo|reais }}</td><td class="num">{{ c.abertos }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="suave">Nenhum cliente cadastrado.</p>{% endif %}
+{% endblock %}

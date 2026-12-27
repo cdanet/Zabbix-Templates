@@ -11,7 +11,8 @@ from pathlib import Path
 
 from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
 
-from provisionador import monitoramento, plano as pl
+import painel
+from provisionador import banco, monitoramento, plano as pl
 from provisionador.mikrotik import ErroMikrotik, Mikrotik
 from provisionador.servidor import ErroServidor, Servidor
 from provisionador.ssh import ErroSSH
@@ -22,7 +23,8 @@ VALIDADE = 3600  # credenciais somem da memoria apos 1 h sem aplicar
 app = Flask(__name__)
 app.secret_key = secrets.token_bytes(32)
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict",
-                  MAX_CONTENT_LENGTH=64 * 1024, TRUSTED_HOSTS=["127.0.0.1", "localhost"])
+                  MAX_CONTENT_LENGTH=64 * 1024, TRUSTED_HOSTS=["127.0.0.1", "localhost"],
+                  BANCO=CLIENTES / "painel.db")
 trabalhos = {}
 trava = threading.Lock()
 
@@ -55,6 +57,9 @@ def protecao():
         for k in [k for k, t in trabalhos.items()
                   if t.situacao == "analisado" and time.time() - t.criado > VALIDADE]:
             del trabalhos[k]
+
+
+app.register_blueprint(painel.bp)
 
 
 @app.after_request
@@ -112,15 +117,21 @@ def montar_plano(t, trunk):
     t.comunidade = t.plano.comunidade
 
 
-@app.get("/")
+@app.get("/provisionar")
 def inicio():
-    return render_template("inicio.html", f={}, erro=None)
+    cid = request.args.get("cliente", type=int)
+    return render_template("inicio.html", f=painel.formulario_provisionar(cid) if cid else {}, erro=None)
 
 
 @app.post("/analisar")
 def analisar():
     try:
         t = Trabalho(ler_formulario(request.form))
+        t.cliente_id = None
+        if request.form.get("cliente_id", "").isdigit():
+            t.cliente_id = painel.um("clientes", int(request.form["cliente_id"]))["id"]
+            for eq, tipo in (("mk", "mikrotik"), ("srv", "servidor")):
+                t.dados[eq]["senha"] = t.dados[eq]["senha"] or painel.senha_guardada(t.cliente_id, tipo, t.dados[eq])
         with Mikrotik(**t.dados["mk"]) as mk:
             t.dados["mk"]["esperada"] = mk.digital
             t.estado = mk.estado()
@@ -130,6 +141,8 @@ def analisar():
         montar_plano(t, "")
     except (ErroFormulario, pl.ErroPlano, ErroSSH, ErroMikrotik, ErroServidor) as e:
         campos = {k: v for k, v in request.form.items() if not k.endswith("_senha")}
+        if campos.get("cliente_id", "").isdigit():
+            campos = {**painel.formulario_provisionar(int(campos["cliente_id"])), **campos}
         return render_template("inicio.html", f=campos, erro=str(e)), 400
     with trava:
         trabalhos[t.id] = t
@@ -183,6 +196,23 @@ def salvar(pasta, nome, texto):
         f.write(texto)
 
 
+def guardar_acessos(t):
+    """Leva os enderecos e senhas gerados para o cadastro do cliente."""
+    if not t.cliente_id:
+        return
+    try:
+        db = banco.conectar(app.config["BANCO"])
+        try:
+            for a in t.acessos:
+                banco.guardar_acesso(db, painel.cofre, t.cliente_id, "web" if a["usuario"] else "outro",
+                                     a["nome"], a["url"], None, a["usuario"], a["senha"])
+        finally:
+            db.close()
+        t.log("Acessos salvos no cadastro do cliente")
+    except Exception as e:
+        t.avisos_finais.append(f"Não consegui salvar os acessos no cadastro: {e}. Anote-os abaixo.")
+
+
 def executar(t):
     d, p = t.dados, t.plano
     try:
@@ -206,6 +236,7 @@ def executar(t):
                 else:
                     t.avisos_finais.append(f"{nome} não está respondendo. Veja os logs em /opt/provedor "
                                            "com: docker compose logs")
+            guardar_acessos(t)
             with Mikrotik(**d["mk"]) as mk:
                 salvar(pasta, "mikrotik-antes.rsc", mk.exportar(t.estado.versao))
                 t.log(f"Mikrotik: configuração atual salva em {pasta}")

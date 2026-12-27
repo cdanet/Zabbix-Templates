@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}{% block c %}
+<h1>Agenda</h1><p class="linha"><a href="{{ url_for('painel.agenda', dia=ant) }}">Semana anterior</a><a href="{{ url_for('painel.agenda') }}">Hoje</a><a href="{{ url_for('painel.agenda', dia=prox) }}">Próxima semana</a></p>
+{% set volta = "/agenda?dia=" ~ grade[0][0] %}{% if atrasados %}<h2>De semanas anteriores</h2>{{ m.itens(atrasados, volta, True) }}{% endif %}
+{% for d, l in grade %}<h2>{{ ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"][loop.index0] }}, {{ (d|string|dia)[:5] }}{{ " (hoje)" if d|string == hoje }}</h2>{% if l %}{{ m.itens(l, volta) }}{% else %}<p class="suave">Livre</p>{% endif %}{% endfor %}
+<form method="post"><fieldset><legend>Novo compromisso</legend>{{ m.csrf() }}<div class="grade"><label>Título<input name="titulo" required></label><label>Cliente{{ m.sel_cliente(clientes, None, True) }}</label><label>Dia<input type="date" name="dia" required value="{{ hoje }}"></label><label>Hora<input type="time" name="hora"></label></div><br><button>Agendar</button></fieldset></form>
+{% endblock %}

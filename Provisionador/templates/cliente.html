@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}{% block c %}
+{% set volta = url_for('painel.cliente', cid=c.id) %}
+<div class="linha" style="justify-content:space-between"><h1>{{ c.nome }}{{ " (inativo)" if not c.ativo }}</h1><a href="{{ url_for('painel.editar_cliente', cid=c.id) }}">Editar cadastro</a></div>
+<p class="suave">{{ [c.documento, c.contato, c.telefone, c.email]|select|join(" · ") }}</p>
+<p>Mensalidade de {{ c.mensalidade|reais }}, vence dia {{ c.dia_vencimento }}. {{ c.assinantes }} assinantes.</p>
+{% if c.observacoes %}<p class="texto">{{ c.observacoes }}</p>{% endif %}
+<div class="linha"><h2>Acessos</h2><a href="{{ url_for('painel.editar_acesso', cid=c.id) }}">Adicionar</a></div>
+{% if acessos %}<div class="rola"><table><tr><th>Equipamento</th><th>Endereço</th><th>Usuário</th><th>Senha</th><th></th></tr>
+{% for a in acessos %}<tr><td>{{ a.nome }}<br><span class="suave">{{ TIPOS[a.tipo] }}</span></td><td>{{ a.endereco }}{{ ":" ~ a.porta if a.porta }}</td><td>{{ a.usuario }}</td><td>{% if a.senha %}<button class="leve" data-senha="{{ url_for('painel.ver_senha', aid=a.id) }}">Mostrar</button>{% endif %}</td>
+<td><div class="linha"><a href="{{ url_for('painel.editar_acesso', cid=c.id, aid=a.id) }}">Editar</a>{{ m.acao(url_for('painel.excluir_acesso', aid=a.id), "Excluir", "", "Excluir este acesso?") }}</div></td></tr>{% endfor %}</table></div>{% else %}<p class="suave">Cadastre o Mikrotik e o servidor para instalar os serviços sem redigitar.</p>{% endif %}
+<p style="margin-top:14px"><a class="botao" href="{{ url_for('inicio', cliente=c.id) }}">Instalar serviços</a></p>
+<div class="linha"><h2>Chamados</h2><a href="{{ url_for('painel.chamados', cliente=c.id) }}">Abrir chamado</a></div>{{ m.chamados(chamados, False) }}
+<h2>Pagamentos</h2>{{ m.cobrancas(cobrancas, volta, False) }}
+<script>document.querySelectorAll("[data-senha]").forEach(b=>b.onclick=async()=>{
+if(b.dataset.on){b.textContent="Mostrar";delete b.dataset.on;return}
+const f=new FormData();f.append("csrf",{{ session.csrf|tojson }});const r=await fetch(b.dataset.senha,{method:"POST",body:f});
+if(!r.ok||r.redirected){b.textContent="Entre de novo";return}b.textContent=(await r.json()).senha;b.dataset.on=1})</script>
+{% endblock %}

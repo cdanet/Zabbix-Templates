@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}{% block c %}
+<div class="linha" style="justify-content:space-between"><h1>Chamados</h1><a href="{{ url_for('painel.chamados', todos=0 if todos else 1) }}">{{ "Ver só abertos" if todos else "Ver também fechados" }}</a></div>{{ m.chamados(chamados) }}
+<form method="post"><fieldset><legend>Novo chamado</legend>{{ m.csrf() }}<div class="grade"><label>Cliente{{ m.sel_cliente(clientes, cliente_id) }}</label><label>Título<input name="titulo" required></label><label>Prioridade<select name="prioridade">{{ m.opcoes(PRIORIDADES, "normal") }}</select></label></div><br>
+<label>Descrição<textarea name="descricao"></textarea></label><br><button>Abrir chamado</button></fieldset></form>
+{% endblock %}

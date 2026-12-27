@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}{% block c %}
+<h1>{{ "Editar " ~ c.nome if c else "Novo cliente" }}</h1><form method="post">{{ m.csrf() }}
+<fieldset><legend>Dados</legend><div class="grade"><label>Nome do provedor<input name="nome" required value="{{ c.nome }}"></label><label>CNPJ ou CPF<input name="documento" value="{{ c.documento }}"></label>
+<label>Contato<input name="contato" value="{{ c.contato }}"></label><label>Telefone<input name="telefone" type="tel" value="{{ c.telefone }}"></label><label>E-mail<input name="email" type="email" value="{{ c.email }}"></label></div></fieldset>
+<fieldset><legend>Contrato</legend><div class="grade"><label>Mensalidade (R$)<input name="mensalidade" inputmode="decimal" placeholder="0,00" value="{{ (c.mensalidade|reais)[3:] if c }}"></label>
+<label>Dia do vencimento<input name="dia_vencimento" type="number" min="1" max="31" required value="{{ c.dia_vencimento or 10 }}"></label></div>
+<p class="suave" style="margin-top:12px">A mensalidade é lançada sozinha todo mês. Mudar o valor só afeta os próximos meses.</p></fieldset>
+<fieldset><legend>Rede</legend><div class="grade"><label>Assinantes<input name="assinantes" type="number" min="1" max="100000" required value="{{ c.assinantes or 500 }}"></label><label>Blocos públicos<input name="publicos" placeholder="203.0.113.0/24" value="{{ c.publicos }}"></label></div></fieldset>
+<label>Observações (não coloque senhas aqui)<textarea name="observacoes">{{ c.observacoes }}</textarea></label>
+{% if c %}<p><label><input type="checkbox" name="ativo" value="1" {{ "checked" if c.ativo }}> Cliente ativo</label></p>{% endif %}<br><button>Salvar</button></form>
+{% endblock %}

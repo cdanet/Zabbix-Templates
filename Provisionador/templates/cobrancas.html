@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}{% block c %}
+<h1>Pagamentos</h1><form method="get" class="linha"><label>Mês<input type="month" name="mes" value="{{ mes }}" onchange="this.form.submit()"></label></form>
+<div class="resumo"><div>Previsto<strong>{{ total|reais }}</strong></div><div>Recebido<strong>{{ pago|reais }}</strong></div><div>Falta receber<strong>{{ (total - pago)|reais }}</strong></div></div>
+{% set volta = "/cobrancas?mes=" ~ mes %}{{ m.cobrancas(do_mes, volta) }}
+{% if antigas %}<h2>Atrasadas de outros meses</h2>{{ m.cobrancas(antigas, volta) }}{% endif %}
+<form method="post"><fieldset><legend>Cobrança avulsa</legend>{{ m.csrf() }}<input type="hidden" name="volta" value="{{ volta }}"><div class="grade"><label>Cliente{{ m.sel_cliente(clientes) }}</label><label>Descrição<input name="descricao" required placeholder="Visita técnica"></label>
+<label>Valor (R$)<input name="valor" inputmode="decimal" required></label><label>Vencimento<input type="date" name="vencimento" required value="{{ hoje }}"></label></div><br><button>Criar cobrança</button></fieldset></form>
+{% endblock %}
